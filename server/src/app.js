@@ -17,9 +17,11 @@ require('./routes')(app)
 // --- Server Startup Section ---
 const port = config.port
 
-sequelize.sync({ force: false })
+// แก้ไขจาก false เป็น true เพื่อล้างตารางและเพิ่มคอลัมน์ detail เข้าไปในฐานข้อมูล
+sequelize.sync({ force: true })
     .then(() => {
-        app.listen(config.port, '0.0.0.0', () => {
+        app.listen(port, '0.0.0.0', () => {
             console.log('Server running on port ' + port)
+            console.log('Database synced with { force: true } - Columns updated!')
         })
     })

@@ -2,48 +2,54 @@ const isAuthenController = require('./controllers/isAuthenController')
 const UserController = require('./controllers/UserController')
 const UserAuthenController = require('./controllers/UserAuthenController')
 const BlogController = require('./controllers/BlogController')
-const UploadController = require('./controllers/UploadController')
+const UploadController = require('./controllers/UploadController')
 const EventController = require('./controllers/EventController')
 const fileUploadMiddleware = require('./middleware/fileUpload') // Import Middleware
 
 module.exports = (app) => {
-  // เส้นทางเดิมจากบทที่ 4 (ถ้าอยากเก็บไว้)
-  // app.get('/status', (req, res) => res.send('server is running'))
-  // เส้นทางใหม่สำหรับ User Management แบบ MVC
+  /* -----------------------------------------------------------
+     USER & AUTHENTICATION ROUTES
+  ----------------------------------------------------------- */
   app.get('/users', isAuthenController, UserController.index)
   app.post('/user', UserController.create)
   app.put('/user/:userId', UserController.put)
   app.delete('/user/:userId', UserController.remove)
   app.get('/user/:userId', UserController.show)
+  
   app.post('/login', UserAuthenController.login)
   app.post('/register', UserAuthenController.register)
-  // blog route
-  // create blog
+
+  /* -----------------------------------------------------------
+     BLOG ROUTES
+  ----------------------------------------------------------- */
+  app.get('/blogs', BlogController.index)
   app.post('/blog', BlogController.create)
-
-  // edit blog, suspend, active
+  app.get('/blog/:blogId', BlogController.show)
   app.put('/blog/:blogId', BlogController.put)
-
-  // delete blog
   app.delete('/blog/:blogId', BlogController.remove)
 
-  // get blog by id
-  app.get('/blog/:blogId', BlogController.show)
-
-  // get all blog
-  app.get('/blogs', BlogController.index)
-  
-  // Route สำหรับ Upload โดยเฉพาะ
-  // logic: เรียก middleware ก่อน -> ถ้าผ่าน -> เรียก controller
+  /* -----------------------------------------------------------
+     UPLOAD & FILE MANAGEMENT ROUTES
+  ----------------------------------------------------------- */
+  // เรียก middleware ก่อน -> ถ้าผ่าน -> เรียก controller
   app.post('/upload', fileUploadMiddleware, UploadController.upload)
-
-  // Delete File Route (เพิ่มใหม่)
   app.post('/upload/delete', UploadController.deleteFile)
 
-  // Event routes
-  app.post('/event', EventController.create)
-  app.put('/event/:eventId', EventController.put)
-  app.delete('/event/:eventId', EventController.remove)
-  app.get('/event/:eventId', EventController.show)
+  /* -----------------------------------------------------------
+     EVENT ROUTES (โครงการ nv-Event)
+  ----------------------------------------------------------- */
+  // ดึงข้อมูลกิจกรรมทั้งหมด
   app.get('/events', EventController.index)
+  
+  // สร้างกิจกรรมใหม่ (ส่ง: title, detail, location, date, organizer)
+  app.post('/event', EventController.create)
+  
+  // ดึงข้อมูลกิจกรรมรายตัวตาม ID
+  app.get('/event/:eventId', EventController.show)
+  
+  // อัปเดตข้อมูลกิจกรรม
+  app.put('/event/:eventId', EventController.put)
+  
+  // ลบกิจกรรม
+  app.delete('/event/:eventId', EventController.remove)
 }

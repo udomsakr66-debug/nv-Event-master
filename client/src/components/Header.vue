@@ -5,26 +5,20 @@
         <li>
           <router-link :to="{ name: 'blogs' }">Blogs</router-link>
         </li>
+        <li>
+          <router-link :to="{ name: 'users' }">Users</router-link>
+        </li>
+        
+        <li>
+          <router-link :to="{ name: 'events' }">Events</router-link>
+        </li>
 
-```
-    <li>
-      <router-link :to="{ name: 'users' }">Users</router-link>
-    </li>
-
-    <!-- เมนู model ใหม่ -->
-    <li>
-      <router-link :to="{ name: 'books' }">Books</router-link>
-    </li>
-
-    <li>
-      <router-link :to="{ name: 'login' }">Login</router-link>
-    </li>
-  </ul>
-
-  <div class="clearfix"></div>
-</div>
-```
-
+        <li>
+          <router-link :to="{ name: 'login' }">Login</router-link>
+        </li>
+      </ul>
+      <div class="clearfix"></div>
+    </div>
   </div>
 </template>
 

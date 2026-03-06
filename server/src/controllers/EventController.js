@@ -1,7 +1,7 @@
 const { Event } = require('../models')
 
 module.exports = {
-  // get all event
+  // 1. ดึงรายการทั้งหมด
   async index (req, res) {
     try {
       const events = await Event.findAll()
@@ -13,19 +13,21 @@ module.exports = {
     }
   },
 
-  // create event
+  // 2. สร้างข้อมูลใหม่
   async create (req, res) {
     try {
+      // มั่นใจว่าใน req.body มี title และ detail ส่งมา
       const event = await Event.create(req.body)
       res.send(event.toJSON())
     } catch (err) {
+      console.log(err) // เพิ่มบรรทัดนี้เพื่อดู Error จริงใน Terminal Server
       res.status(500).send({
-        error: 'Create event incorrect'
+        error: 'Create event incorrect - check if database column exists'
       })
     }
   },
 
-  // edit event, suspend, active
+  // 3. แก้ไขข้อมูล
   async put (req, res) {
     try {
       await Event.update(req.body, {
@@ -41,14 +43,10 @@ module.exports = {
     }
   },
 
-  // delete event
+  // 4. ลบข้อมูล
   async remove (req, res) {
     try {
-      const event = await Event.findOne({
-        where: {
-          id: req.params.eventId
-        }
-      })
+      const event = await Event.findByPk(req.params.eventId)
 
       if (!event) {
         return res.status(403).send({
@@ -65,10 +63,14 @@ module.exports = {
     }
   },
 
-  // get event by id
+  // 5. ดึงข้อมูลรายตัว (ใช้แสดงหน้า ShowEvent)
   async show (req, res) {
     try {
+      // ใช้ findByPk จะเสถียรกว่าสำหรับการหาด้วย ID
       const event = await Event.findByPk(req.params.eventId)
+      if (!event) {
+        return res.status(404).send({ error: 'Event not found' })
+      }
       res.send(event)
     } catch (err) {
       res.status(500).send({
